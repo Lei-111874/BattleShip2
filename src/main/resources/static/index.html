@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10233f">
+    <title>Battleship 2.0 REST Server</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            color: #172033;
+            background: #f3f6fb;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 1.25rem;
+        }
+
+        main {
+            width: min(100%, 46rem);
+            padding: clamp(1.5rem, 5vw, 3rem);
+            background: #fff;
+            border: 1px solid #dce5f0;
+            border-radius: 1rem;
+            box-shadow: 0 1rem 2.5rem #10233f12;
+        }
+
+        h1 { margin-top: 0; color: #10233f; }
+        h2 { margin: 2rem 0 0.5rem; font-size: 1.15rem; }
+        p { line-height: 1.6; }
+        code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+        code { overflow-wrap: anywhere; }
+        pre {
+            overflow-x: auto;
+            margin: 0.75rem 0 0;
+            padding: 1rem;
+            border-radius: 0.6rem;
+            background: #10233f;
+            color: #eef5ff;
+            font-size: 0.9rem;
+            line-height: 1.55;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1>⚓ Battleship 2.0 REST Server</h1>
+    <p role="status">The server is online and ready to accept game requests.</p>
+
+    <h2>Register a player — <code>POST /register</code></h2>
+    <p>Provide a player name and a callback URL that the server can reach to send the AI's shots.</p>
+    <pre><code>{
+  "playerName": "Alice",
+  "callbackUrl": "https://your-player.example.com"
+}</code></pre>
+
+    <h2>Submit a turn — <code>POST /game/{gameId}/shots</code></h2>
+    <p>Use the <code>gameId</code> returned by registration. Each turn must contain exactly three positions; rows are A–J and columns are 1–10.</p>
+    <pre><code>{
+  "shots": [
+    { "row": "B", "column": 3 },
+    { "row": "G", "column": 7 },
+    { "row": "D", "column": 10 }
+  ]
+}</code></pre>
+</main>
+</body>
+</html>

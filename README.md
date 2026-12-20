@@ -78,6 +78,40 @@ Hits are calculated based on the intersection of the shot vector and the ship's 
 
 ---
 
+## 🌐 Public REST Server
+
+The Battleship 2.0 REST server is available at [battleship-game-990db.containers.snapdeploy.app](https://battleship-game-990db.containers.snapdeploy.app).
+
+- `POST /register` — register a player with `playerName` and a publicly reachable `callbackUrl`.
+- `POST /game/{gameId}/shots` — submit exactly three shots using `row` (`A`–`J`) and `column` (`1`–`10`).
+
+Example (replace the callback URL with your player's endpoint and use the `gameId` returned by registration):
+
+```bash
+GAME_ID="game-id-from-register"
+
+curl -X POST https://battleship-game-990db.containers.snapdeploy.app/register \
+  -H "Content-Type: application/json" \
+  -d '{"playerName":"Alice","callbackUrl":"https://your-player.example.com"}'
+
+curl -X POST "https://battleship-game-990db.containers.snapdeploy.app/game/${GAME_ID}/shots" \
+  -H "Content-Type: application/json" \
+  -d '{"shots":[{"row":"B","column":3},{"row":"G","column":7},{"row":"D","column":10}]}'
+```
+
+PowerShell equivalent for submitting a turn:
+
+```powershell
+$gameId = "game-id-from-register"
+
+Invoke-RestMethod -Method Post `
+  -Uri "https://battleship-game-990db.containers.snapdeploy.app/game/$gameId/shots" `
+  -ContentType "application/json" `
+  -Body '{"shots":[{"row":"B","column":3},{"row":"G","column":7},{"row":"D","column":10}]}'
+```
+
+---
+
 ## 📚 Documentation
 
 You can access the generated Javadoc here:
