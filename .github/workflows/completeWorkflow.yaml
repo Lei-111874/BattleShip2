@@ -1,0 +1,122 @@
+name: Complete CI/CD workflow
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-publish:
+    name: Build, test, analyze, and publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - name: 1. Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 21 and Maven cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: 2. Verify and resolve Maven dependencies
+        run: mvn -B dependency:resolve
+
+      - name: 3. Compile the project
+        run: mvn -B clean compile
+
+      - name: 4. Run unit tests
+        run: mvn -B test
+
+      - name: 5. Run SonarQube Cloud Quality Gate
+        if: env.SONAR_TOKEN != ''
+        run: >-
+          mvn -B sonar:sonar
+          -Dsonar.projectKey=Lei-111874_BattleShip2
+          -Dsonar.organization=lei-111874
+          -Dsonar.qualitygate.wait=true
+
+      - name: 5. Skip SonarQube Cloud Quality Gate (SONAR_TOKEN is not configured)
+        if: env.SONAR_TOKEN == ''
+        run: echo "SonarQube Cloud validation skipped because the SONAR_TOKEN secret is not configured."
+
+      - name: Package the application JAR for Docker
+        run: mvn -B package -DskipTests
+
+      - name: 6. Build Docker image using the repository Dockerfile
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: fabioiscte/battleship-game:latest
+
+      - name: 7. Publish image to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push image to Docker Hub
+        run: docker push fabioiscte/battleship-game:latest
+
+  update-documentation:
+    name: Generate and publish GitHub Pages documentation
+    runs-on: ubuntu-latest
+    needs: build-and-publish
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 21 and Maven cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: 8. Generate Maven site and Javadoc without replacing the custom portal
+        run: |
+          set -euo pipefail
+          index_backup="$(mktemp)"
+          cp docs/index.html "$index_backup"
+
+          restore_index() {
+            cp "$index_backup" docs/index.html
+            rm -f "$index_backup"
+          }
+
+          trap restore_index EXIT
+          mvn -B site
+          mvn -B javadoc:javadoc -Ddoclint=none -DreportOutputDirectory="${GITHUB_WORKSPACE}/docs"
+          restore_index
+          trap - EXIT
+
+      - name: Commit and push documentation changes
+        run: |
+          set -euo pipefail
+          git add docs/
+
+          if git diff --cached --quiet -- docs/; then
+            echo "Documentation is already up to date; no commit is needed."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: update GitHub Pages documentation [skip ci]"
+          git push origin HEAD
