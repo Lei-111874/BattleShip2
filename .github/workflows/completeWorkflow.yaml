@@ -32,7 +32,7 @@ jobs:
           cache: maven
 
       - name: 2. Verify and resolve Maven dependencies
-        run: mvn -B dependency:resolve
+        run: mvn -B -Dmaven.wagon.http.retryHandler.count=5 -Dhttp.keepAlive=false org.apache.maven.plugins:maven-dependency-plugin:3.8.1:resolve
 
       - name: 3. Compile the project
         run: mvn -B clean compile
