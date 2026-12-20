@@ -6,8 +6,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * REST Controller — exposes the two endpoints of the Battleship protocol.
@@ -47,12 +50,28 @@ public class GameController {
 	@PostMapping("/register")
 	public ResponseEntity<?> register(@RequestBody RegistrationRequest request) {
 
+		if (request == null) {
+			return error(HttpStatus.BAD_REQUEST, "Request body is required");
+		}
+
 		// Basic validation
 		if (request.playerName == null || request.playerName.isBlank()) {
 			return error(HttpStatus.BAD_REQUEST, "playerName is required");
 		}
 		if (request.callbackUrl == null || request.callbackUrl.isBlank()) {
 			return error(HttpStatus.BAD_REQUEST, "callbackUrl is required");
+		}
+		try {
+			URI callbackUri = new URI(request.callbackUrl.trim());
+			String scheme = callbackUri.getScheme();
+			if (scheme == null || !(scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))
+					|| callbackUri.getHost() == null || callbackUri.getHost().isBlank()) {
+				return error(HttpStatus.BAD_REQUEST,
+						"callbackUrl must be a valid HTTP or HTTPS URL with a host");
+			}
+		} catch (URISyntaxException e) {
+			return error(HttpStatus.BAD_REQUEST,
+					"callbackUrl must be a valid HTTP or HTTPS URL with a host");
 		}
 
 		// Create session — AI fleet is randomised inside GameSession constructor
@@ -87,7 +106,7 @@ public class GameController {
 	 * @return         { results, shipsRemaining, gameStatus, winner }
 	 */
 	@PostMapping("/game/{gameId}/shots")
-	public ResponseEntity<?> receiveShots(@PathVariable String gameId,
+	public ResponseEntity<?> receiveShots(@PathVariable("gameId") String gameId,
 										  @RequestBody ShotRequest request) {
 
 		// ── 1. Lookup session ────────────────────────────────────────────────
@@ -100,7 +119,7 @@ public class GameController {
 		}
 
 		// ── 2. Validate incoming shots ───────────────────────────────────────
-		if (request.shots == null || request.shots.size() != Game.NUMBER_SHOTS) {
+		if (request == null || request.shots == null || request.shots.size() != Game.NUMBER_SHOTS) {
 			return error(HttpStatus.BAD_REQUEST,
 					"Exactly " + Game.NUMBER_SHOTS + " shots required per turn");
 		}
@@ -108,11 +127,24 @@ public class GameController {
 		// ── 3. Convert DTO positions → IPosition list ────────────────────────
 		List<IPosition> positions = new ArrayList<>();
 		for (ShotPosition sp : request.shots) {
-			if (sp.row == null || sp.row.isBlank() || sp.column < 1 || sp.column > 10) {
+			if (sp == null) {
+				return error(HttpStatus.BAD_REQUEST, "Shot entry cannot be null");
+			}
+			if (sp.row == null || sp.row.isBlank()) {
 				return error(HttpStatus.BAD_REQUEST,
 						"Invalid position: row='" + sp.row + "' column=" + sp.column);
 			}
-			positions.add(new Position(sp.row.toUpperCase().charAt(0), sp.column));
+			String row = sp.row.trim().toUpperCase(Locale.ROOT);
+			if (row.length() != 1) {
+				return error(HttpStatus.BAD_REQUEST,
+						"Invalid position: row='" + sp.row + "' column=" + sp.column);
+			}
+			char rowChar = row.charAt(0);
+			if (rowChar < 'A' || rowChar > 'J' || sp.column < 1 || sp.column > 10) {
+				return error(HttpStatus.BAD_REQUEST,
+						"Invalid position: row='" + sp.row + "' column=" + sp.column);
+			}
+			positions.add(new Position(rowChar, sp.column));
 		}
 
 		// ── 4. Fire student's shots at the AI's fleet (m1b logic) ────────────

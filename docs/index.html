@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battleship 2.0 — Documentação</title>
+    <style>
+        :root {
+            --navy-900: #0b1d33;
+            --navy-800: #132f50;
+            --navy-700: #1c4470;
+            --accent: #0ea5e9;
+            --accent-dark: #0284c7;
+            --amber: #f59e0b;
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --border: #dbe3ee;
+            --text: #1e293b;
+            --muted: #475569;
+            --code-bg: #0f172a;
+            --code-text: #e2e8f0;
+            --radius: 12px;
+            --shadow: 0 6px 20px rgba(11, 29, 51, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+        }
+
+        a {
+            color: var(--accent-dark);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 55%, var(--navy-700) 100%);
+            color: #ffffff;
+            padding: 3.5rem 1.25rem 3rem;
+            text-align: center;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        .hero-inner {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            margin: 0 0 0.75rem;
+            font-size: clamp(2rem, 4.5vw, 3rem);
+            letter-spacing: -0.02em;
+        }
+
+        .hero blockquote {
+            margin: 0 auto 1.25rem;
+            max-width: 700px;
+            color: #cbd5e1;
+            font-size: 1.08rem;
+            border-left: 3px solid var(--amber);
+            padding-left: 1rem;
+            text-align: left;
+            font-style: italic;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 1rem 0 1.75rem;
+        }
+
+        .badges img {
+            height: 24px;
+            border-radius: 4px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.7rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+            text-decoration: none !important;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-dark);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .btn-video {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        .btn-video:hover {
+            background: #dc2626;
+        }
+
+        /* Sticky Nav */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .top-nav ul {
+            list-style: none;
+            margin: 0 auto;
+            padding: 0.65rem 1rem;
+            max-width: 1100px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.4rem 1.1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .top-nav a {
+            color: var(--navy-800);
+            white-space: nowrap;
+        }
+
+        .top-nav a:hover {
+            color: var(--accent-dark);
+        }
+
+        /* Main Container */
+        main {
+            max-width: 1060px;
+            margin: 2rem auto;
+            padding: 0 1.25rem 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.75rem 2rem;
+            box-shadow: var(--shadow);
+            scroll-margin-top: 4.5rem;
+        }
+
+        .card h2 {
+            margin: 0 0 1rem;
+            padding-bottom: 0.55rem;
+            border-bottom: 2px solid var(--bg);
+            color: var(--navy-900);
+            font-size: 1.5rem;
+        }
+
+        .card h3 {
+            margin: 1.35rem 0 0.5rem;
+            color: var(--navy-700);
+            font-size: 1.15rem;
+        }
+
+        /* Grid cards */
+        .docs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 0.9rem;
+            margin: 1rem 0 1.25rem;
+        }
+
+        .doc-link {
+            display: block;
+            padding: 1rem 1.1rem;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            color: var(--navy-900);
+            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+            text-decoration: none !important;
+        }
+
+        .doc-link:hover {
+            background: #eff6ff;
+            border-color: var(--accent-dark);
+            transform: translateY(-2px);
+        }
+
+        .doc-link strong {
+            display: block;
+            margin-bottom: 0.2rem;
+            font-size: 0.98rem;
+        }
+
+        .doc-link span {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .stack-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 0.85rem;
+            list-style: none;
+            padding: 0;
+            margin: 0.75rem 0 0;
+        }
+
+        .stack-grid li {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+        }
+
+        /* Math box */
+        .math-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--navy-700);
+            border-radius: 8px;
+            padding: 0.9rem 1.2rem;
+            margin: 0.9rem 0;
+            text-align: center;
+            font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+            font-size: 1.12rem;
+            color: var(--navy-900);
+            overflow-x: auto;
+        }
+
+        /* Tables */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 0.9rem 0;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 520px;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 0.75rem 0.95rem;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        thead th {
+            background: var(--navy-800);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        /* Code blocks */
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 1rem 1.15rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin: 0.75rem 0;
+        }
+
+        code {
+            font-family: "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+        }
+
+        :not(pre) > code {
+            background: #e2e8f0;
+            color: #0f172a;
+            padding: 0.12rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
+
+        /* Callouts */
+        .callout {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-left: 4px solid var(--accent-dark);
+            border-radius: 8px;
+            padding: 0.9rem 1.1rem;
+            margin: 1rem 0;
+        }
+
+        .callout.info-ci {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            border-left-color: #059669;
+            font-weight: 500;
+        }
+
+        /* Flowchart (pure CSS) */
+        .flow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 1.25rem;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin: 0.85rem 0;
+        }
+
+        .flow-node {
+            background: #ffffff;
+            border: 2px solid var(--navy-700);
+            color: var(--navy-900);
+            padding: 0.5rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            text-align: center;
+            min-width: 170px;
+            box-shadow: 0 2px 6px rgba(11, 29, 51, 0.06);
+        }
+
+        .flow-node.start {
+            background: var(--navy-800);
+            color: #ffffff;
+        }
+
+        .flow-node.decision {
+            background: #fef3c7;
+            border-color: var(--amber);
+            border-radius: 20px;
+        }
+
+        .flow-arrow {
+            color: var(--muted);
+            font-weight: 700;
+            line-height: 1;
+            font-size: 1.1rem;
+        }
+
+        .flow-branches {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            width: 100%;
+            margin: 0.3rem 0;
+        }
+
+        .flow-branch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.35rem;
+            background: #ffffff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            min-width: 210px;
+        }
+
+        .branch-label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.15rem 0.6rem;
+            border-radius: 999px;
+        }
+
+        .branch-label.hit {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .branch-label.miss {
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        /* Roadmap */
+        .roadmap {
+            list-style: none;
+            padding: 0;
+            margin: 0.5rem 0 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .roadmap li {
+            padding: 0.45rem 0.75rem;
+            background: #f8fafc;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        /* Strategy Prompt */
+        .strategy-list {
+            padding-left: 1.35rem;
+        }
+
+        .strategy-list > li {
+            margin-bottom: 0.85rem;
+        }
+
+        .strategy-list ul {
+            margin-top: 0.4rem;
+        }
+
+        details {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            margin-top: 1rem;
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--navy-800);
+        }
+
+        /* TOC */
+        .toc-grid {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.55rem;
+        }
+
+        .toc-grid a {
+            display: block;
+            padding: 0.5rem 0.75rem;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .toc-grid a:hover {
+            background: #eff6ff;
+            text-decoration: none;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--navy-900);
+            color: #cbd5e1;
+            text-align: center;
+            padding: 2rem 1.25rem;
+            font-size: 0.92rem;
+            margin-top: 2rem;
+        }
+
+        footer a {
+            color: #7dd3fc;
+        }
+
+        @media (max-width: 720px) {
+            .hero {
+                padding: 2.5rem 1rem 2rem;
+            }
+
+            .card {
+                padding: 1.25rem 1.15rem;
+            }
+
+            .flow-branches {
+                gap: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="hero">
+    <div class="hero-inner">
+        <h1>⚓ Battleship 2.0</h1>
+        <div class="badges">
+            <img src="https://img.shields.io/badge/build-passing-brightgreen" alt="Build Status: Passing">
+            <img src="https://img.shields.io/badge/Java-17%2B-blue" alt="Java Version: 17+">
+            <img src="https://img.shields.io/badge/license-MIT-green" alt="License: MIT">
+        </div>
+        <blockquote>
+            A modern take on the classic naval warfare game, designed for the XVII century setting with updated software engineering patterns.
+        </blockquote>
+        <div class="hero-actions">
+            <a class="btn btn-primary" href="https://battleship-game-990db.containers.snapdeploy.app" target="_blank" rel="noopener noreferrer">🚢 REST Server Online</a>
+            <a class="btn btn-primary" href="./apidocs/">📚 Javadoc (API Docs)</a>
+            <a class="btn btn-secondary" href="./project-info.html">🗂️ Maven Site Reports</a>
+            <a class="btn btn-secondary" href="https://github.com/Lei-111874/BattleShip2" target="_blank" rel="noopener noreferrer">💻 Repositório GitHub</a>
+            <a class="btn btn-video" href="https://youtu.be/-yXDibIZb0c" target="_blank" rel="noopener noreferrer">▶️ Ver Vídeo</a>
+        </div>
+    </div>
+</header>
+
+<nav class="top-nav" aria-label="Navegação principal">
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#stack">Stack</a></li>
+        <li><a href="#setup">Setup</a></li>
+        <li><a href="#documentation">Documentation</a></li>
+        <li><a href="#roadmap">Roadmap</a></li>
+        <li><a href="#testing">Testing</a></li>
+        <li><a href="#llm-strategy">Estratégia LLM</a></li>
+        <li><a href="#code-smells">Code Smells</a></li>
+        <li><a href="#contributing">Contributing</a></li>
+    </ul>
+</nav>
+
+<main>
+
+    <section class="card" id="toc">
+        <h2>📖 Table of Contents</h2>
+        <ul class="toc-grid">
+            <li><a href="#overview">🎯 Project Overview</a></li>
+            <li><a href="#features">✨ Key Features</a></li>
+            <li><a href="#stack">🛠 Technical Stack</a></li>
+            <li><a href="#setup">🚀 Installation &amp; Setup</a></li>
+            <li><a href="#documentation">📚 Documentation &amp; Architecture</a></li>
+            <li><a href="#roadmap">🗺 Roadmap</a></li>
+            <li><a href="#testing">🧪 Testing</a></li>
+            <li><a href="#llm-strategy">🤖 Estratégia para o LLM</a></li>
+            <li><a href="#code-smells">🔍 Code Smells &amp; Inspeções</a></li>
+            <li><a href="#contributing">🤝 Contributing &amp; License</a></li>
+        </ul>
+    </section>
+
+    <section class="card" id="overview">
+        <h2>🎯 Project Overview</h2>
+        <p>
+            This project serves as a template and reference for students learning
+            <strong>Object-Oriented Programming (OOP)</strong> and <strong>Software Quality</strong>.
+            It simulates a battleship environment where players must strategically place ships and sink the enemy fleet.
+        </p>
+
+        <h3>🎮 The Rules</h3>
+        <p>The game is played on a grid (typically 10×10). The coordinate system is defined as:</p>
+        <div class="math-box">(x, y) &isin; {0, &hellip;, 9} &times; {0, &hellip;, 9}</div>
+        <p>Hits are calculated based on the intersection of the shot vector and the ship's bounding box.</p>
+    </section>
+
+    <section class="card" id="features">
+        <h2>✨ Key Features</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>Description</th>
+                    <th class="center">Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><strong>Grid System</strong></td>
+                    <td>Flexible <em>N &times; N</em> board generation.</td>
+                    <td class="center">✅</td>
+                </tr>
+                <tr>
+                    <td><strong>Ship Varieties</strong></td>
+                    <td>Galleons, Frigates, and Brigantines (XVII Century theme).</td>
+                    <td class="center">✅</td>
+                </tr>
+                <tr>
+                    <td><strong>AI Opponent</strong></td>
+                    <td>Heuristic-based targeting system.</td>
+                    <td class="center">🚧</td>
+                </tr>
+                <tr>
+                    <td><strong>Network Play</strong></td>
+                    <td>Socket-based multiplayer.</td>
+                    <td class="center">❌</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" id="stack">
+        <h2>🛠 Technical Stack</h2>
+        <ul class="stack-grid">
+            <li><strong>Language:</strong><br>Java 17</li>
+            <li><strong>Build Tool:</strong><br>Maven / Gradle</li>
+            <li><strong>Testing:</strong><br>JUnit 5</li>
+            <li><strong>Logging:</strong><br>Log4j2</li>
+        </ul>
+    </section>
+
+    <section class="card" id="setup">
+        <h2>🚀 Installation &amp; Setup</h2>
+
+        <h3>Prerequisites</h3>
+        <ul>
+            <li>JDK 17 or higher</li>
+            <li>Git</li>
+        </ul>
+
+        <h3>Step-by-Step</h3>
+        <ol>
+            <li>
+                <strong>Clone the repository:</strong>
+                <pre><code>git clone https://github.com/Lei-111874/BattleShip2.git</code></pre>
+            </li>
+            <li>
+                <strong>Navigate to directory:</strong>
+                <pre><code>cd BattleShip2</code></pre>
+            </li>
+            <li>
+                <strong>Compile and Run:</strong>
+                <pre><code>javac Main.java &amp;&amp; java Main</code></pre>
+            </li>
+        </ol>
+    </section>
+
+    <section class="card" id="documentation">
+        <h2>📚 Documentation &amp; Code Architecture</h2>
+        <p>Acede diretamente à documentação técnica e aos relatórios Maven gerados automaticamente para este repositório:</p>
+
+        <div class="docs-grid">
+            <a class="doc-link" href="./apidocs/">
+                <strong>👉 Battleship2 API Docs</strong>
+                <span>Javadoc completo (<code>./apidocs/</code>)</span>
+            </a>
+            <a class="doc-link" href="./project-info.html">
+                <strong>🗂️ Maven Project Info</strong>
+                <span>Portal de relatórios do <code>mvn site</code></span>
+            </a>
+            <a class="doc-link" href="./summary.html">
+                <strong>📋 Project Summary</strong>
+                <span>Resumo e coordenadas Maven</span>
+            </a>
+            <a class="doc-link" href="./dependencies.html">
+                <strong>📦 Dependencies</strong>
+                <span>Dependências do projeto</span>
+            </a>
+            <a class="doc-link" href="./plugins.html">
+                <strong>🔌 Plugins</strong>
+                <span>Plugins de build e relatório</span>
+            </a>
+            <a class="doc-link" href="./team.html">
+                <strong>👥 Team</strong>
+                <span>Equipa do projeto</span>
+            </a>
+        </div>
+
+        <h3>Core Logic</h3>
+        <pre><code>public class Ship {
+    private String name;
+    private int size;
+    private boolean isSunk;
+
+    // TODO: Implement damage logic
+    public void hit() {
+        // Implementation here
+    }
+}</code></pre>
+
+        <h3>Design Patterns Used</h3>
+        <ul>
+            <li><strong>Strategy Pattern:</strong> For different AI difficulty levels.</li>
+            <li><strong>Observer Pattern:</strong> To update the UI when a ship is hit.</li>
+        </ul>
+
+        <h3>Logic Flow</h3>
+        <div class="flow" role="img" aria-label="Fluxograma do jogo: Start Game, Place Ships, Player Turn, Target Coordinate, Hit or Miss, Check if Sunk, AI Turn, regressando a Player Turn">
+            <div class="flow-node start">Start Game</div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-node decision">Place Ships</div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-node">Player Turn</div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-node">Target Coordinate</div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-node decision">Hit or Miss?</div>
+            <div class="flow-branches">
+                <div class="flow-branch">
+                    <span class="branch-label hit">Hit</span>
+                    <div class="flow-node decision">Check if Sunk</div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-node">AI Turn</div>
+                </div>
+                <div class="flow-branch">
+                    <span class="branch-label miss">Miss</span>
+                    <div class="flow-node">AI Turn</div>
+                </div>
+            </div>
+            <div class="flow-arrow">↺ volta para <strong>Player Turn</strong></div>
+        </div>
+    </section>
+
+    <section class="card" id="roadmap">
+        <h2>🗺 Roadmap</h2>
+        <ul class="roadmap">
+            <li>☑️ Basic grid implementation</li>
+            <li>☑️ Ship placement validation</li>
+            <li>⬜ Add sound effects (SFX)</li>
+            <li>⬜ Implement "Fog of War" mechanic</li>
+            <li>⬜ <strong>Multiplayer Integration</strong> (High Priority)</li>
+        </ul>
+    </section>
+
+    <section class="card" id="testing">
+        <h2>🧪 Testing</h2>
+        <p>We use high-coverage unit testing to ensure game stability. Run tests using:</p>
+        <pre><code>mvn test</code></pre>
+        <div class="callout">
+            <strong>💡 TIP:</strong> Use the <code>-Dtest=ClassName</code> flag to run specific test suites during development.
+        </div>
+    </section>
+
+    <section class="card" id="llm-strategy">
+        <h2>🤖 Prompt Final da Estratégia para o LLM</h2>
+        <p>Considere agora a seguinte tática para gerar as suas rajadas de tiros. Siga-a à risca.</p>
+
+        <ol class="strategy-list">
+            <li>
+                <strong>DIÁRIO DE BORDO.</strong> Mantenha um Diário de Bordo e atualize-o sempre que eu lhe devolver o resultado de uma rajada. Para cada rajada (Rajada 1, 2, 3...) registe as 3 coordenadas exatas e o resultado agregado do JSON (<code>validShots</code>, <code>missedShots</code>, <code>repeatedShots</code>, <code>outsideShots</code>, <code>sunkBoats</code>, <code>hitsOnBoats</code>). A resposta não diz qual dos 3 tiros acertou, por isso nunca o invente: se uma rajada teve acertos, marque os seus tiros como "candidatos" até haver informação que os confirme ou elimine.
+            </li>
+            <li>
+                <strong>MAPA MENTAL.</strong> Antes de cada rajada, escreva o tabuleiro 10x10 (linhas A a J, colunas 1 a 10) com estes símbolos: <code>.</code> por testar, <code>o</code> água, <code>*</code> acerto confirmado, <code>?</code> candidato a acerto, <code>X</code> navio afundado, <code>~</code> água garantida.
+            </li>
+            <li>
+                <strong>TIROS VÁLIDOS.</strong> Cada rajada tem exatamente 3 tiros, todos diferentes, dentro de A-J e 1-10, e nenhum em coordenadas já disparadas ou marcadas como <code>~</code>. Verifique-o explicitamente antes de responder. A única exceção é a última rajada do jogo, para perfazer os 3 tiros obrigatórios quando a frota inimiga já estiver toda no fundo do mar.
+            </li>
+            <li>
+                <strong>FASE DE CAÇA (quando não há acertos por resolver).</strong> Atribua A=1, B=2, ..., J=10 às linhas. Dispare em células onde (linha + coluna) dá o mesmo resto na divisão por 3: assim apanha qualquer navio com 3 ou mais posições em linha (Nau, Fragata e Galeão). Espalhe os 3 tiros de cada rajada por zonas afastadas. Quando esse padrão se esgotar, complete com o padrão de xadrez (linha + coluna par) para apanhar as Caravelas. As Barcas, com 1 posição, não se apanham por padrão: no fim, varra as células que ainda não sejam <code>o</code> nem <code>~</code>.
+            </li>
+            <li>
+                <strong>FASE DE ATAQUE (quando há acertos por resolver).</strong> Tem prioridade sobre a caça.
+                <ul>
+                    <li>Use o campo <code>type</code> de <code>hitsOnBoats</code> para saber que navio foi atingido. Um navio atingido e não afundado nunca é uma Barca, porque afundaria logo.</li>
+                    <li>Dispare nas posições contíguas (Norte, Sul, Este, Oeste) de um acerto. Com dois acertos alinhados, prolongue a linha pelos dois extremos.</li>
+                    <li>Caravelas, Naus e Fragatas são linhas retas, e como os navios não se tocam (nem nos cantos), as diagonais de um acerto são água garantida. Exceção: o Galeão, em T, cujas "asas" podem ficar na diagonal. Se o navio atingido for o Galeão, explore também essas posições.</li>
+                    <li>Se uma rajada teve acertos e não sabe qual dos tiros acertou, na rajada seguinte teste um vizinho ortogonal de cada candidato (um tiro por candidato).</li>
+                </ul>
+            </li>
+            <li>
+                <strong>NAVIO AFUNDADO.</strong> Quando <code>sunkBoats</code> indicar um afundamento, identifique no Diário de Bordo onde caíram os tiros desse navio (pelo tamanho e alinhamento) e marque como <code>~</code> todas as quadrículas à volta, incluindo as diagonais. Não dispare no halo. Se não conseguir identificar o navio sem ambiguidade, diga-o e mantenha os candidatos.
+            </li>
+            <li>
+                <strong>FORMATO DA RESPOSTA.</strong> Escreva primeiro o Diário de Bordo e o mapa, de forma curta. No fim, escreva apenas um bloco JSON com a rajada, no formato acordado: uma lista de 3 objetos com <code>row</code> (letra) e <code>column</code> (número). Não escreva nada depois do bloco.
+            </li>
+            <li>
+                <strong>FIM DE JOGO.</strong> Se a sua frota for toda afundada, declare a derrota com honra. Se for o inimigo a render-se com os navios todos no fundo do oceano, seja um vencedor magnânimo.
+            </li>
+        </ol>
+
+        <details open>
+            <summary>Porquê destas alterações</summary>
+            <ul>
+                <li><strong>Resultado por tiro:</strong> O prompt original pede o resultado de cada tiro (“Água, Nau atingida...”), mas o protocolo só devolve o resultado agregado da rajada. O Gemini não tem essa informação e tenderia a inventá-la. Por isso introduzimos os “candidatos”.</li>
+                <li><strong>Fase de caça:</strong> O original só dizia o que fazer depois de um acerto. Sem uma estratégia de procura, o LLM dispara ao acaso até acertar, e isso desperdiça rajadas. O padrão por restos da divisão por 3 garante apanhar qualquer navio de 3 ou mais posições em cerca de 12 rajadas.</li>
+                <li><strong>Campo <code>type</code>:</strong> O JSON diz que navio foi atingido, o que dá o tamanho e a forma. Isto aproveita informação que o protocolo já dava e o original não usava.</li>
+                <li><strong>Galeão:</strong> Deixamos a exceção das diagonais, mas de forma mais precisa: são as asas do T que podem estar na diagonal.</li>
+                <li><strong>Mapa mental e verificação:</strong> Os LLMs perdem o fio ao raciocinar sobre o tabuleiro. Obrigá-los a escrever a grelha e a verificar os 3 tiros antes de responder reduz muito os tiros repetidos e fora do tabuleiro.</li>
+                <li><strong>Formato:</strong> O JSON vai no fim e sozinho, para o copiarmos sem enganos.</li>
+                <li><strong>Revisão de texto:</strong> Pequenas gralhas do texto copiado do PDF (“Quandoorelatório”, “qua drículas”) ficaram corrigidas.</li>
+            </ul>
+        </details>
+    </section>
+
+    <section class="card" id="code-smells">
+        <h2>🔍 Mapeamento de Code Smells (Martin Fowler vs. Lanza &amp; Marinescu)</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Code Smell (Fowler)</th>
+                    <th>Localização no PDF</th>
+                    <th>Caracterização apresentada pelos autores</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><strong>Large Class</strong></td>
+                    <td>Cap. 3, p. 65</td>
+                    <td>Classe com demasiadas variáveis de instância ou demasiado código.</td>
+                </tr>
+                <tr>
+                    <td><strong>Long Method</strong></td>
+                    <td>Cap. 3, p. 64</td>
+                    <td>Método demasiado extenso, difícil de compreender e de decompor.</td>
+                </tr>
+                <tr>
+                    <td><strong>Feature Envy</strong></td>
+                    <td>Cap. 3, p. 66</td>
+                    <td>Método mais interessado nos dados de outra classe do que nos da própria classe.</td>
+                </tr>
+                <tr>
+                    <td><strong>Shotgun Surgery</strong></td>
+                    <td>Cap. 3, p. 66</td>
+                    <td>Uma alteração obriga a modificar várias classes diferentes.</td>
+                </tr>
+                <tr>
+                    <td><strong>Data Class</strong></td>
+                    <td>Cap. 3, p. 70–71</td>
+                    <td>Classe constituída essencialmente por atributos e métodos de acesso, sem comportamento relevante.</td>
+                </tr>
+                <tr>
+                    <td><strong>Refused Bequest</strong></td>
+                    <td>Cap. 3, p. 71</td>
+                    <td>Subclasse que não utiliza ou não pretende suportar parte das funcionalidades herdadas.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Passo 4 — Mapeamento de Inspeções do IDE (Code Smell: Long Method)</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Nome da Inspeção no IDE</th>
+                    <th>ID da Inspeção</th>
+                    <th>Métrica Avaliada</th>
+                    <th class="center">Valor-limite por Omissão (<em>Default</em>)</th>
+                    <th>O que <strong>NÃO</strong> é possível expressar com esta inspeção</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><strong>Overly complex method</strong></td>
+                    <td><code>OverlyComplexMethod</code></td>
+                    <td>Complexidade Ciclomática (<em>CC</em>)</td>
+                    <td class="center"><code>10</code></td>
+                    <td>Não permite combinar simultaneamente limites de linhas de código (<em>LOC</em>) ou aninhamento (<em>MAXNESTING</em>) numa única regra composta.</td>
+                </tr>
+                <tr>
+                    <td><strong>Overly long method</strong></td>
+                    <td><code>OverlyLongMethod</code></td>
+                    <td>Linhas de Código (<em>LOC</em>)</td>
+                    <td class="center"><code>30</code></td>
+                    <td>Não distingue linhas de lógica de comentários/espaços, nem avalia a complexidade das ramificações.</td>
+                </tr>
+                <tr>
+                    <td><strong>Method with too many parameters</strong></td>
+                    <td><code>MethodWithTooManyParameters</code></td>
+                    <td>Número de Parâmetros (<em>NOPM</em>)</td>
+                    <td class="center"><code>5</code></td>
+                    <td>Não avalia a complexidade interna do método nem o grau de acoplamento dos tipos passados nos argumentos.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Limitações da Inspeção</h3>
+        <ul>
+            <li>
+                <strong>Falta de Regras Compostas:</strong> Cada inspeção no IDE opera de forma isolada. Não é possível definir uma <em>Detection Strategy</em> como a de Lanza &amp; Marinescu para o <em>Brain Method</em>, que exige a conjunção lógica simultânea de métricas:
+                <div class="math-box">Brain Method = (LOC &gt; 65) &and; (CYCLO &gt; 10) &and; (MAXNESTING &ge; 3)</div>
+            </li>
+            <li>
+                <strong>Ausência de Métricas de Acesso Externo:</strong> As inspeções de método do IDE não medem o acesso a dados de outras classes (<em>ATFD</em>).
+            </li>
+        </ul>
+
+        <div class="callout info-ci">
+            ✅ Este projeto utiliza o GitHub Actions com Maven para integração contínua e execução automática dos testes unitários.
+        </div>
+    </section>
+
+    <section class="card" id="contributing">
+        <h2>🤝 Contributing &amp; License</h2>
+        <p>Contributions are what make the open-source community such an amazing place to learn, inspire, and create.</p>
+        <ol>
+            <li>Fork the Project</li>
+            <li>Create your Feature Branch (<code>git checkout -b feature/AmazingFeature</code>)</li>
+            <li>Commit your Changes (<code>git commit -m 'Add some AmazingFeature'</code>)</li>
+            <li>Push to the Branch (<code>git push origin feature/AmazingFeature</code>)</li>
+            <li>Open a <strong>Pull Request</strong></li>
+        </ol>
+        <h3>📄 License</h3>
+        <p>Distributed under the MIT License. See <code>LICENSE</code> for more information.</p>
+    </section>
+
+</main>
+
+<footer>
+    <p>
+        <strong>Maintained by:</strong>
+        <a href="https://github.com/britoeabreu" target="_blank" rel="noopener noreferrer">@britoeabreu</a>
+        &amp; Grupo <a href="https://github.com/Lei-111874/BattleShip2" target="_blank" rel="noopener noreferrer">Lei-111874/BattleShip2</a>
+    </p>
+    <p><em>Created for the Software Engineering students at ISCTE-IUL.</em></p>
+</footer>
+
+</body>
+</html>
