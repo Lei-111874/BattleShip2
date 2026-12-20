@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - 111396-F
   workflow_dispatch:
 
 permissions:
@@ -59,7 +60,7 @@ jobs:
         with:
           context: .
           load: true
-          tags: fabioiscte/battleship-game:latest
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/battleship-game:latest
 
       - name: 7. Publish image to Docker Hub
         uses: docker/login-action@v3
@@ -68,7 +69,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Push image to Docker Hub
-        run: docker push fabioiscte/battleship-game:latest
+        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/battleship-game:latest
 
   update-documentation:
     name: Generate and publish GitHub Pages documentation
@@ -92,11 +93,18 @@ jobs:
       - name: 8. Generate Maven site and Javadoc without replacing the custom portal
         run: |
           set -euo pipefail
+          has_index=0
           index_backup="$(mktemp)"
-          cp docs/index.html "$index_backup"
+
+          if [ -f docs/index.html ]; then
+            cp docs/index.html "$index_backup"
+            has_index=1
+          fi
 
           restore_index() {
-            cp "$index_backup" docs/index.html
+            if [ "$has_index" -eq 1 ]; then
+              cp "$index_backup" docs/index.html
+            fi
             rm -f "$index_backup"
           }
 
