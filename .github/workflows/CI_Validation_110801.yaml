@@ -1,0 +1,69 @@
+
+name: CI Validation - 110801
+
+on:
+  push:
+    branches:
+      - CI_CD_110801
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate CI/CD pipeline - 110801
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: 2. Verify Maven dependencies
+        run: mvn -B dependency:resolve
+
+      - name: 3. Compile project
+        run: mvn -B clean compile
+
+      - name: 4. Run unit tests
+        run: mvn -B test
+
+      - name: 5. Package application
+        run: mvn -B package -DskipTests
+
+      - name: 6. Build Docker image locally
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          push: false
+          tags: battleship-validation:110801
+
+      - name: 7. Test Docker container
+        run: |
+          set -euo pipefail
+
+          docker run -d --name battleship-validation \
+            -p 127.0.0.1:8080:8080 battleship-validation:110801
+
+          trap 'docker logs battleship-validation; docker rm -f battleship-validation' EXIT
+
+          echo "Waiting for Battleship REST Server..."
+
+          curl --fail --retry 30 --retry-all-errors \
+            --retry-delay 3 --max-time 10 \
+            http://localhost:8080/
+
+          echo "Docker smoke test passed successfully."
+
+      - name: 8. Generate Maven site
+        run: mvn -B site
+
+      - name: 9. Generate Javadoc
+        run: mvn -B javadoc:javadoc -Ddoclint=none -DreportOutputDirectory="${GITHUB_WORKSPACE}/docs"
