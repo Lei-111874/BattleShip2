@@ -61,6 +61,23 @@ jobs:
           load: true
           tags: fabioiscte/battleship-game:latest
 
+      - name: 6.1 Validate Docker container - 110801
+        run: |
+          set -euo pipefail
+
+          docker run -d --name battleship-validation \
+            -p 127.0.0.1:8080:8080 fabioiscte/battleship-game:latest
+
+          trap 'docker logs battleship-validation; docker rm -f battleship-validation' EXIT
+
+          echo "Waiting for Battleship REST Server..."
+
+          curl --fail --retry 30 --retry-all-errors \
+            --retry-delay 3 --max-time 10 \
+            http://localhost:8080/
+
+          echo "Docker smoke test passed successfully."
+
       - name: 7. Publish image to Docker Hub
         uses: docker/login-action@v3
         with:
