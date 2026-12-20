@@ -54,9 +54,13 @@ jobs:
 
           trap 'docker logs battleship-validation; docker rm -f battleship-validation' EXIT
 
-          curl --fail --retry 30 --retry-connrefused \
-            --retry-delay 2 --max-time 10 \
+          echo "Waiting for Battleship REST Server..."
+
+          curl --fail --retry 30 --retry-all-errors \
+            --retry-delay 3 --max-time 10 \
             http://localhost:8080/
+
+          echo "Docker smoke test passed successfully."
 
       - name: 8. Generate Maven site
         run: mvn -B site
