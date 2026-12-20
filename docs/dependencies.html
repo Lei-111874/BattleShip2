@@ -42,6 +42,7 @@
        <li class="none"><strong>Dependencies</strong></li>
        <li class="none"><a href="dependency-info.html" title="Maven Coordinates">Maven Coordinates</a></li>
        <li class="none"><a href="index.html" title="About">About</a></li>
+       <li class="none"><a href="plugin-management.html" title="Plugin Management">Plugin Management</a></li>
        <li class="none"><a href="plugins.html" title="Plugins">Plugins</a></li>
        <li class="none"><a href="summary.html" title="Summary">Summary</a></li>
        <li class="none"><a href="team.html" title="Team">Team</a></li>
@@ -92,7 +93,7 @@
 <tr class="b">
 <td>org.apache.commons</td>
 <td><a class="externalLink" href="https://commons.apache.org/proper/commons-lang/">commons-lang3</a></td>
-<td>3.14.0</td>
+<td>3.18.0</td>
 <td>jar</td>
 <td><a class="externalLink" href="https://www.apache.org/licenses/LICENSE-2.0.txt">Apache-2.0</a></td></tr>
 <tr class="a">
@@ -999,7 +1000,7 @@ file comparators, endian transformation classes, and much more.</p>
 <p><b>Description: </b>A set of annotations used for code inspection support and code documentation.</p>
 <p><b>URL: </b><a class="externalLink" href="https://github.com/JetBrains/java-annotations">https://github.com/JetBrains/java-annotations</a></p>
 <p><b>Project Licenses: </b><a class="externalLink" href="https://www.apache.org/licenses/LICENSE-2.0.txt">The Apache Software License, Version 2.0</a></p></td></tr></table></div></li>
-<li>org.apache.commons:commons-lang3:jar:3.14.0 (compile) <img id="_img105" src="./images/icon_info_sml.gif" alt="[Information]" onclick="toggleDependencyDetails( '_dep104', '_img105' );" style="cursor: pointer; vertical-align: text-bottom;" /><div id="_dep104" style="display:none">
+<li>org.apache.commons:commons-lang3:jar:3.18.0 (compile) <img id="_img105" src="./images/icon_info_sml.gif" alt="[Information]" onclick="toggleDependencyDetails( '_dep104', '_img105' );" style="cursor: pointer; vertical-align: text-bottom;" /><div id="_dep104" style="display:none">
 <table border="0" class="bodyTable">
 <tr class="a">
 <th>Apache Commons Lang</th></tr>
@@ -1007,7 +1008,13 @@ file comparators, endian transformation classes, and much more.</p>
 <td>
 <p><b>Description: </b>Apache Commons Lang, a package of Java utility classes for the
   classes that are in java.lang's hierarchy, or are considered to be so
-  standard as to justify existence in java.lang.</p>
+  standard as to justify existence in java.lang.
+
+  The code is tested using the latest revision of the JDK for supported
+  LTS releases: 8, 11, 17 and 21 currently.
+  See https://github.com/apache/commons-lang/blob/master/.github/workflows/maven.yml
+  
+  Please ensure your build environment is up-to-date and kindly report any build issues.</p>
 <p><b>URL: </b><a class="externalLink" href="https://commons.apache.org/proper/commons-lang/">https://commons.apache.org/proper/commons-lang/</a></p>
 <p><b>Project Licenses: </b><a class="externalLink" href="https://www.apache.org/licenses/LICENSE-2.0.txt">Apache-2.0</a></p></td></tr></table></div></li>
 <li>com.github.librepdf:openpdf:jar:1.2.3 (compile) <img id="_img107" src="./images/icon_info_sml.gif" alt="[Information]" onclick="toggleDependencyDetails( '_dep106', '_img107' );" style="cursor: pointer; vertical-align: text-bottom;" /><div id="_dep106" style="display:none">
@@ -1532,9 +1539,9 @@ Brotli, Zstandard and ar, cpio, jar, tar, zip, dump, 7z, arj.</p>
 <td align="center">1.7</td>
 <td align="center">Yes</td></tr>
 <tr class="a">
-<td align="left">commons-lang3-3.14.0.jar</td>
-<td align="right">658 kB</td>
-<td align="right">436</td>
+<td align="left">commons-lang3-3.18.0.jar</td>
+<td align="right">703 kB</td>
+<td align="right">444</td>
 <td align="right">-</td>
 <td align="right">-</td>
 <td align="center">-</td>
@@ -1542,15 +1549,15 @@ Brotli, Zstandard and ar, cpio, jar, tar, zip, dump, 7z, arj.</p>
 <tr class="b">
 <td align="left">&#160;&#160;&#160;&#x2022; Root</td>
 <td align="right">-</td>
-<td align="right">434</td>
-<td align="right">403</td>
+<td align="right">443</td>
+<td align="right">413</td>
 <td align="right">18</td>
 <td align="center">1.8</td>
 <td align="center">Yes</td></tr>
 <tr class="a">
 <td align="left">&#160;&#160;&#160;&#x2022; Versioned</td>
 <td align="right">-</td>
-<td align="right">2</td>
+<td align="right">1</td>
 <td align="right">1</td>
 <td align="right">1</td>
 <td align="center">9</td>
@@ -1974,16 +1981,16 @@ Brotli, Zstandard and ar, cpio, jar, tar, zip, dump, 7z, arj.</p>
 <tr class="b">
 <td align="right">64</td>
 <td align="right">32.1 MB</td>
-<td align="right">19589</td>
-<td align="right">17386</td>
+<td align="right">19597</td>
+<td align="right">17396</td>
 <td align="right">1025</td>
 <td align="center">21</td>
 <td align="right">58</td></tr>
 <tr class="a">
 <td align="right">compile: 56</td>
-<td align="right">compile: 30.6 MB</td>
-<td align="right">compile: 18597</td>
-<td align="right">compile: 16504</td>
+<td align="right">compile: 30.7 MB</td>
+<td align="right">compile: 18605</td>
+<td align="right">compile: 16514</td>
 <td align="right">compile: 974</td>
 <td align="center">21</td>
 <td align="right">compile: 51</td></tr>
